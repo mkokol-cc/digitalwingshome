@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Demo · Asistente de turnos por WhatsApp</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--carbon:#111315;--bone:#F6F7F4;--em:#00C875;--amb:#F59E0B;--line:#dcdfd7;--mutl:#5d645d;--mutd:#9aa1a6;--ui:"Plus Jakarta Sans",system-ui,sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;--wa:#00a884}
+*{box-sizing:border-box;margin:0}
+html,body{height:100%}
+body{font:15px/1.45 var(--ui);color:var(--carbon);background:var(--bone);display:flex;flex-direction:column;height:100dvh;overflow:hidden}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+button:focus-visible,input:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.pole{height:7px;background:repeating-linear-gradient(135deg,#d93a3a 0 10px,#fff 10px 20px,#2f5fd0 20px 30px,#fff 30px 40px);background-size:56px 56px;animation:pole 2.4s linear infinite}
+@keyframes pole{to{background-position:56px 0}}
+.top{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--carbon);color:var(--bone)}
+.top h1{font:800 20px var(--ui);letter-spacing:-.3px}
+.top p{flex:1;font-size:12.5px;color:var(--mutd);min-width:0}
+.btn{background:var(--em);color:var(--carbon);padding:9px 14px;border-radius:99px;font-weight:700;font-size:13px;white-space:nowrap}
+.btn.g{background:#262a2d;color:var(--bone)}
+main{flex:1;min-height:0;display:flex}
+.pane{display:none;flex:1;min-width:0;min-height:0}
+.pane.on{display:flex}
+.cap{display:none;font:700 14px var(--ui);color:var(--mutl);margin-bottom:10px;align-items:center}
+.live{color:#008f52;font:600 12px var(--mono);margin-left:12px}
+.live::before{content:"";display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--em);margin-right:6px;animation:blink 1.4s infinite}
+@keyframes blink{50%{opacity:.25}}
+/* ---------- WhatsApp (oscuro) ---------- */
+#phonePane{justify-content:center;background:var(--carbon)}
+.phone{flex:1;display:flex;flex-direction:column;min-height:0;background:var(--carbon);font-family:"Segoe UI","Helvetica Neue",Helvetica,Roboto,Arial,sans-serif;color:#e9edef}
+.wa{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 6px;background:#1b1f22;color:#e9edef}
+.wa svg{width:22px;height:22px;fill:#aebac1;flex:none}
+.wa .back{width:24px;height:24px}
+.av{width:38px;height:38px;border-radius:50%;background:#2c3236;display:grid;place-items:center;font-size:20px;flex:none}
+.wa .who{flex:1;min-width:0;line-height:1.2}
+.wa b{display:flex;align-items:center;gap:4px;font-size:16.5px;font-weight:500;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wa b svg{width:15px;height:15px;fill:#00a884;border-radius:50%}
+.wa small{font-size:12.5px;color:#8696a0}
+#chat{flex:1;overflow-y:auto;padding:10px 8px 8px;background:var(--carbon) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='80' height='80'%3E%3Cg fill='none' stroke='%23fff' stroke-opacity='.035' stroke-width='1.4'%3E%3Ccircle cx='14' cy='16' r='5'/%3E%3Cpath d='M48 12l8 8m0-8l-8 8M20 56l6-8 6 8zM58 54c0-6 10-6 10 0s-10 6-10 0z'/%3E%3C/g%3E%3C/svg%3E")}
+.pill{width:fit-content;max-width:92%;margin:6px auto;padding:5px 11px;border-radius:8px;background:#1b1f22;font-size:12.5px;color:#8696a0;text-align:center}
+.pill.enc{color:#ffd279;font-size:12px;line-height:1.35}
+.m{position:relative;max-width:82%;width:fit-content;padding:6px 8px 4px 9px;border-radius:8px;margin:2px 0;background:#1f2326;font-size:14.2px;line-height:1.32;box-shadow:0 1px .5px #0006;word-wrap:break-word;animation:in .18s ease-out}
+.m.u{margin-left:auto;background:#005c4b}
+.m.t{margin-top:8px}
+.m.b.t{border-top-left-radius:0}.m.u.t{border-top-right-radius:0}
+.m.b.t::before,.m.u.t::before{content:"";position:absolute;top:0;width:9px;height:13px}
+.m.b.t::before{left:-8px;background:#1f2326;clip-path:polygon(100% 0,0 0,100% 100%)}
+.m.u.t::before{right:-8px;background:#005c4b;clip-path:polygon(0 0,100% 0,0 100%)}
+.m time{float:right;margin:7px 0 -2px 10px;font-size:11px;color:#ffffff99;white-space:nowrap}
+.m time i{font-style:normal;color:#ffffff80;letter-spacing:-3px;margin-left:3px;font-weight:700}
+.m time i.rd{color:#53bdeb}
+@keyframes in{from{opacity:0;transform:translateY(5px)}}
+#f{display:flex;align-items:flex-end;gap:6px;padding:6px 8px calc(7px + env(safe-area-inset-bottom));background:var(--carbon)}
+.bar{flex:1;display:flex;align-items:center;gap:8px;background:#1f2326;border-radius:24px;padding:0 12px;min-height:46px}
+.bar svg{width:24px;height:24px;fill:#8696a0;flex:none}
+#in{flex:1;border:0;background:none;color:#e9edef;font:inherit;font-size:15.5px;min-width:0;padding:11px 0}
+#in::placeholder{color:#8696a0}
+#in:focus-visible{outline:0}
+#send{width:46px;height:46px;border-radius:50%;background:var(--wa);display:grid;place-items:center;flex:none}
+#send svg{width:24px;height:24px;fill:var(--carbon)}
+/* ---------- Panel del negocio (claro) ---------- */
+#panel{overflow-y:auto;flex-direction:column;padding:14px;gap:12px;background:var(--bone)}
+.card{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px}
+.card.dk{background:var(--carbon);border-color:var(--carbon);color:var(--bone)}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.kpi{background:var(--carbon);color:var(--bone);border-radius:14px;padding:11px 12px}
+.kpi b{display:block;font:800 25px var(--ui);letter-spacing:-.5px}
+.kpi:last-child b{color:var(--em)}
+.kpi span{font-size:12px;color:var(--mutd)}
+.days{display:flex;gap:7px;overflow-x:auto;padding-bottom:2px}
+.days button{flex:0 0 auto;min-width:56px;padding:8px 6px;border-radius:14px;background:#fff;border:1px solid var(--line);text-align:center;font-size:12px;color:var(--mutl)}
+.days button b{display:block;font:600 19px var(--mono);color:var(--carbon)}
+.days button.on{background:var(--carbon);border-color:var(--carbon);color:var(--mutd)}
+.days button.on b{color:var(--bone)}
+.days i{display:block;height:5px;margin-top:3px;font-size:0;background:radial-gradient(circle,var(--amb) 2.5px,transparent 3px) 50% 0/9px 5px repeat-x}
+.leg{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--mutl)}
+.leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
+h2{font:700 17px var(--ui);margin-bottom:10px;display:flex;justify-content:space-between;align-items:baseline;gap:8px;flex-wrap:wrap}
+h2 small{font:500 12px var(--mono);color:var(--mutl)}
+.tl{position:relative;height:calc(var(--rows)*40px);margin-left:46px;background:repeating-linear-gradient(#fff 0 39px,#e6e9e1 39px 40px)}
+.tl .h{position:absolute;left:-46px;width:40px;text-align:right;font:500 11px var(--mono);color:var(--mutl);transform:translateY(-7px)}
+.ap{position:absolute;left:4px;right:4px;border-radius:10px;padding:5px 9px;font-size:12.5px;line-height:1.25;overflow:hidden;border-left:5px solid #0004}
+.ap b{display:block;font-size:13.5px}
+.ap b span{font:600 12.5px var(--mono)}
+.ap.new{animation:pop .9s ease-out;box-shadow:0 0 0 3px #fff,0 0 0 6px var(--amb)}
+@keyframes pop{0%{transform:scale(.85);opacity:0}40%{transform:scale(1.04);opacity:1}100%{transform:scale(1)}}
+.now{position:absolute;left:0;right:0;height:2px;background:var(--amb);z-index:3}
+.now span{position:absolute;left:-46px;top:-8px;background:var(--amb);color:var(--carbon);font:600 10px var(--mono);padding:1px 6px;border-radius:6px}
+#toast{display:none;position:sticky;top:0;z-index:6;background:var(--carbon);border-left:5px solid var(--em);color:var(--bone);border-radius:12px;padding:10px 14px;font-size:13.5px;box-shadow:0 10px 28px #11131555}
+#toast.show{display:block;animation:in .3s}
+#feed{list-style:none;padding:0;display:grid;gap:8px;font-size:13.5px}
+#feed li{display:flex;gap:10px;animation:in .3s}
+#feed time{color:var(--mutd);font:500 12px var(--mono);min-width:40px}
+.empty{color:var(--mutd);font-size:13px}
+nav{display:flex;background:var(--carbon);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;padding:13px 6px;font-weight:700;color:var(--mutd)}
+nav button.on{color:var(--bone);box-shadow:inset 0 3px var(--em)}
+#badge{display:none;background:var(--amb);color:var(--carbon);border-radius:99px;font:600 11px var(--mono);padding:1px 7px;margin-left:5px}
+@media(min-width:900px){
+ nav{display:none}
+ main{gap:36px;padding:18px 28px 24px;justify-content:center;background:var(--bone)}
+ .pane{display:flex!important;flex:0 1 auto}
+ .cap{display:flex}
+ #phonePane{background:none;width:400px;flex-direction:column;align-items:center}
+ .phone{flex:1 1 auto;width:390px;max-height:760px;border:9px solid #000;border-radius:44px;overflow:hidden;box-shadow:0 24px 60px #11131540}
+ #panel{width:580px;padding:0 4px 0 0}
+}
+#boot{position:fixed;inset:0;z-index:99;background:#111315;color:#F6F7F4;display:grid;place-content:center;justify-items:center;gap:16px;font:600 15px var(--ui);transition:opacity .4s}
+#boot.off{opacity:0;pointer-events:none}
+#boot .pole{width:170px;height:10px;border-radius:99px}
+.btn:disabled{opacity:.45;cursor:default}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+</style>
+</head>
+<body>
+<div id="boot" role="status"><div class="pole"></div><span id="bt">Preparando la demo…</span></div>
+<div class="pole"></div>
+<header class="top"><h1>TurnoBot</h1><p>Escribile al asistente como a una persona</p>
+  <button class="btn" id="auto" disabled>▶ Demo automática</button>
+  <button class="btn g" id="reset" aria-label="Reiniciar" disabled>↺</button>
+</header>
+<main>
+  <section class="pane on" id="phonePane">
+    <div class="cap">👤 Lo que ve tu cliente en WhatsApp</div>
+    <div class="phone">
+      <div class="wa">
+        <svg class="back" viewBox="0 0 24 24"><path d="M20 11H7.8l5.6-5.6L12 4l-8 8 8 8 1.4-1.4L7.8 13H20z"/></svg>
+        <div class="av" id="av"></div>
+        <div class="who"><b><span id="bn"></span><svg viewBox="0 0 24 24"><path d="M9.5 17.5 4.8 12.8l1.4-1.4 3.3 3.3 8.3-8.3 1.4 1.4z" fill="#fff" stroke="#fff" stroke-width=".5"/></svg></b><small id="st">en línea</small></div>
+        <svg viewBox="0 0 24 24"><path d="M15 8v8H5V8zm1-2H4a1 1 0 0 0-1 1v10a1 1 0 0 0 1 1h12a1 1 0 0 0 1-1v-3.5l4 3.5V7l-4 3.5V7a1 1 0 0 0-1-1z"/></svg>
+        <svg viewBox="0 0 24 24"><path d="M6.6 10.8a15 15 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11 11 0 0 0 3.6.6 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.250.2 2.450.6 3.600a1 1 0 0 1-.25 1z"/></svg>
+        <svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="2"/><circle cx="12" cy="12" r="2"/><circle cx="12" cy="19" r="2"/></svg>
+      </div>
+      <div id="chat" aria-live="polite"></div>
+      <form id="f">
+        <div class="bar">
+          <svg viewBox="0 0 24 24"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16zm-3.500-9a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zm7 0a1.500 1.500 0 1 0 0-3 1.500 1.500 0 0 0 0 3zM12 17.500c2.300 0 4.200-1.400 5-3.500H7c.8 2.100 2.700 3.500 5 3.500z"/></svg>
+          <input id="in" autocomplete="off" placeholder="Mensaje" aria-label="Mensaje">
+          <svg viewBox="0 0 24 24"><path d="M16.500 6v11.500a4 4 0 0 1-8 0V5a2.500 2.500 0 0 1 5 0v10.500a1 1 0 0 1-2 0V6H10v9.500a2.500 2.500 0 0 0 5 0V5a4 4 0 0 0-8 0v12.500a5.500 5.500 0 0 0 11 0V6z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M9 4 7.200 6H4a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V8a2 2 0 0 0-2-2h-3.200L15 4zm3 13a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/></svg>
+        </div>
+        <button id="send" aria-label="Enviar"></button>
+      </form>
+    </div>
+  </section>
+  <section class="pane" id="panel">
+    <div class="cap">🧑‍💼 Lo que ves vos <span class="live">En vivo</span></div>
+    <div id="toast"></div>
+    <div class="kpis">
+      <div class="kpi"><b id="k1">0</b><span>📅 Turnos hoy</span></div>
+      <div class="kpi"><b id="k2">0</b><span>🗓️ Esta semana</span></div>
+      <div class="kpi"><b id="k3">$0</b><span>💰 Ingresos de la semana</span></div>
+    </div>
+    <div class="days" id="days"></div>
+    <div class="leg" id="leg"></div>
+    <div class="card"><h2><span id="dt">Agenda</span><small id="ds"></small></h2><div class="tl" id="tl"></div></div>
+    <div class="card dk"><h2>Actividad en vivo</h2><ul id="feed"></ul></div>
+  </section>
+</main>
+<nav>
+  <button class="on" data-t="phonePane">💬 Lo que ve el cliente</button>
+  <button data-t="panel">📅 Tu agenda<span id="badge">0</span></button>
+</nav>
+<script>
+/* ===== CONFIGURACIÓN: cambiá esto para adaptar la demo a cada negocio ===== */
+const C={nombre:"Barbería Don Cris",icono:"💈",dir:"San Martín 1234, Villa María",ini:9,fin:19,dias:[1,2,3,4,5,6],
+ S:[{id:1,n:"corte clásico",m:30,p:8000,e:"✂️",c:"#111315",tx:"#F6F7F4"},
+    {id:2,n:"corte + barba",m:60,p:12000,e:"🧔",c:"#00C875",tx:"#04210f"},
+    {id:3,n:"perfilado de barba",m:30,p:5000,e:"🪒",c:"#F59E0B",tx:"#1f1300"},
+    {id:4,n:"color / mechas",m:90,p:25000,e:"🎨",c:"#3d4540",tx:"#F6F7F4"}]};
+/* ========================================================================= */
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const money=n=>"$"+n.toLocaleString("es-AR"),pad=n=>String(n).padStart(2,"0"),hm=m=>pad(Math.floor(m/60))+":"+pad(m%60);
+const ymd=d=>d.getFullYear()+"-"+pad(d.getMonth()+1)+"-"+pad(d.getDate());
+const addD=(d,n)=>{const x=new Date(d);x.setDate(x.getDate()+n);return x};
+const today=()=>{const d=new Date();d.setHours(0,0,0,0);return d};
+const wait=ms=>new Promise(r=>setTimeout(r,ms));
+const esc=t=>t.replace(/[&<>]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const clock=()=>new Date().toLocaleTimeString("es-AR",{hour:"2-digit",minute:"2-digit",hour12:false});
+const cap=s=>s.charAt(0).toUpperCase()+s.slice(1).toLowerCase();
+const strip=s=>s.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");
+const dl=(d,i)=>i==0?"Hoy":i==1?"Mañana":d.toLocaleDateString("es-AR",{weekday:"short",day:"numeric"});
+const dsay=(d,i)=>i==0?"hoy":i==1?"mañana":"el "+d.toLocaleDateString("es-AR",{weekday:"long",day:"numeric"});
+const dlong=f=>new Date(f+"T00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"});
+const WD=["domingo","lunes","martes","miercoles","jueves","viernes","sabado"];
+const SEND='<svg viewBox="0 0 24 24"><path d="M2 21l21-9L2 3v7l15 2-15 2z"/></svg>',MIC='<svg viewBox="0 0 24 24"><path d="M12 15a3 3 0 0 0 3-3V6a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.900V22h2v-3.100A7 7 0 0 0 19 12z"/></svg>';
+let A=[],st,busy=false,gen=0,sel=ymd(today()),feed=[],lastId=0,newId=0,badge=0,running=false;
+
+function free(f,dur){const o=[],n=new Date(),isT=f==ymd(n),nm=n.getHours()*60+n.getMinutes();
+ for(let t=C.ini*60;t+dur<=C.fin*60;t+=30){if(isT&&t<=nm+30)continue;
+  if(!A.some(a=>a.f==f&&t<a.t+a.s.m&&t+dur>a.t))o.push(t)}return o}
+function openDays(dur,n){const r=[];for(let i=0;i<21&&r.length<n;i++){const d=addD(today(),i);
+ if(C.dias.includes(d.getDay())&&free(ymd(d),dur).length)r.push([d,i])}return r}
+const odays=n=>{const r=[];for(let i=0;r.length<n&&i<14;i++){const d=addD(today(),i);if(C.dias.includes(d.getDay()))r.push(d)}return r};
+function seed(){A=[];const od=odays(4);
+ [[0,570,1,"Lucas"],[0,660,2,"Mateo"],[0,840,1,"Agustín"],[0,930,4,"Valentina"],[1,600,1,"Joaquín"],[1,720,4,"Sofía"],[1,960,3,"Tomás"],[2,630,2,"Bruno"],[2,900,1,"Franco"],[3,570,1,"Nico"],[3,780,2,"Iván"]]
+ .forEach(([k,t,id,n])=>{const s=C.S.find(x=>x.id==id),f=ymd(od[k]);
+  if(!A.some(a=>a.f==f&&t<a.t+a.s.m&&t+s.m>a.t)&&t+s.m<=C.fin*60)A.push({id:++lastId,f,t,s,n})})}
+
+/* ===== Lenguaje natural (simula al agente de IA) ===== */
+function parse(raw){const t=strip(raw),r={};
+ if(/barba|perfil/.test(t)&&/corte|pelo/.test(t))r.sv=2;else if(/barba|perfil/.test(t))r.sv=3;
+ else if(/color|mecha|tint|decolor|rubio/.test(t))r.sv=4;else if(/corte|pelo|cortar|rapad|fade|degrade|pelad/.test(t))r.sv=1;
+ if(r.sv)r.sv=C.S.find(s=>s.id==r.sv);
+ if(/la manana|mediodia/.test(t))r.per="m";else if(/\b(tarde|noche)\b/.test(t))r.per="t";
+ const d=t.replace(/la manana/g," ");let off=null;
+ if(/pasado manana/.test(d))off=2;else if(/\bmanana\b/.test(d))off=1;else if(/\bhoy\b/.test(d))off=0;
+ WD.forEach((w,k)=>{if(new RegExp("\\b"+w+"\\b").test(d)){for(let i=0;i<=7;i++)if(addD(today(),i).getDay()==k&&(i>0||free(ymd(today()),30).length)){off=i;break}}});
+ let m;
+ if(off===null&&(m=d.match(/\b(\d{1,2})[\/-](\d{1,2})\b/))){let x=new Date(today().getFullYear(),m[2]-1,m[1]);if(x<today())x.setFullYear(x.getFullYear()+1);off=Math.round((x-today())/864e5)}
+ else if(off===null&&(m=d.match(/\bel (\d{1,2})\b(?!\s*(:|hs|h\b|horas))/))){for(let i=0;i<32;i++)if(addD(today(),i).getDate()==+m[1]){off=i;break}}
+ if(off!==null)r.f=ymd(addD(today(),off));
+ let H=null,M=0;
+ if(m=t.match(/\b(\d{1,2})[:.h](\d{2})\b/)){H=+m[1];M=+m[2]}
+ else if(m=t.match(/\blas (\d{1,2})( y media| y cuarto)?/)){H=+m[1];M=m[2]?(/media/.test(m[2])?30:15):0}
+ else if(m=t.match(/\b(\d{1,2}) ?(hs|h|horas)\b/)){H=+m[1]}
+ if(H!==null&&H<=12&&(H<C.ini||r.per=="t")&&H<12)H+=12;
+ if(H!==null&&H<24)r.t=H*60+M;
+ const nm=raw.match(/(?:soy|me llamo|mi nombre es|a nombre de|nombre)\s+(?:de\s+)?([A-Za-zÁÉÍÓÚáéíóúñÑ]{2,})/i);
+ if(nm&&!/^(un|una|el|la|mi|que)$/i.test(nm[1]))r.n=cap(nm[1]);
+ const u=t.trim();
+ r.yes=/^(si|sii+|dale|ok|okey|confirm|listo|perfecto|de una|obvio|claro|joya|genial)\b/.test(u)||/\bconfirm/.test(u);
+ r.no=/^(no|nop|cambi|mejor no|otro)\b/.test(u);
+ r.price=/precio|cuanto (sale|cuesta|es|cobran)|valor|cuesta|tarifa|que (hacen|ofrecen)|servicios/.test(t);
+ r.where=/donde|direccion|ubicacion|queda|como llego/.test(t);
+ r.hours=/horario|abren|cierran|atienden/.test(t);
+ r.book=/turno|reserv|agend|\bcita\b|quiero|necesito|quisiera|me gustaria|hay lugar|disponib|puedo ir/.test(t);
+ r.greet=/\b(hola|holi|buen[oa]s|buenas|ola)\b/.test(t);r.thx=/gracias/.test(t);
+ return r}
+
+/* ===== Chat ===== */
+function msg(h,cls,time=true){const c=$("#chat"),p=c.lastElementChild,e=document.createElement("div");
+ e.className="m "+cls+(p&&p.classList.contains(cls[0]=="u"?"u":"b")&&p.classList.contains("m")?"":" t");
+ e.innerHTML=h+(time?`<time>${clock()}${cls[0]=="u"?" <i>✓✓</i>":""}</time>`:"");c.appendChild(e);c.scrollTop=1e9;
+ if(cls[0]=="u")setTimeout(()=>{const i=e.querySelector("i");i&&i.classList.add("rd")},900);return e}
+async function bot(h){const g=gen;busy=true;$("#st").textContent="escribiendo…";await wait(700+Math.min(h.length*9,900));
+ if(g!=gen)return;msg(h,"b");$("#st").textContent="en línea";busy=false}
+const ask=(t,need)=>{st.need=need;return bot(t)};
+async function say(t){if(busy||!t.trim())return;msg(esc(t),"u");await wait(350);return handle(t.trim())}
+const svcList=()=>C.S.map(s=>`${s.e} ${cap(s.n)} · <b>${money(s.p)}</b> (${s.m} min)`).join("<br>");
+async function handle(raw){
+ const p=parse(raw),s=st.sl,has=p.sv||p.f||p.t||p.per||p.n,pre=p.greet?"¡Hola! 👋 ":"";
+ if(st.stage=="confirm"&&!(p.sv||p.f||p.t||p.n)){
+  if(p.yes)return book();
+  if(p.no){st.sl={};st.stage="";return ask("Sin problema 😊 Contame de nuevo cómo lo querés (servicio, día y horario) y lo armamos.","")}}
+ if(st.need=="n"&&!p.n&&!p.yes&&!p.no&&!has&&/^[A-Za-zÁÉÍÓÚáéíóúñÑ]+( [A-Za-zÁÉÍÓÚáéíóúñÑ]+)?$/.test(raw)&&raw.length<26)p.n=cap(raw.split(" ")[0]);
+ if(p.price&&!has){await bot(`${pre}Estos son nuestros servicios:<br>${svcList()}`);return st.booking?flow():0}
+ if(p.where&&!has){await bot(`📍 Estamos en ${C.dir}.`);return st.booking?flow():0}
+ if(p.hours&&!has&&!st.booking)return bot(`Atendemos de lunes a sábado de ${C.ini} a ${C.fin} h. Los domingos cerramos.`);
+ if(has||p.book||st.booking){
+  if(p.sv)s.sv=p.sv;
+  if(p.f){s.f=p.f;if(!p.t)delete s.t}
+  if(p.t!==undefined)s.t=p.t;
+  if(p.per){s.per=p.per;if(!p.t)delete s.t}
+  if(p.n)s.n=p.n;
+  return flow(pre)}
+ if(p.thx)return bot("¡De nada! 😊 Cualquier cosa me escribís.");
+ if(p.greet)return bot("¡Hola! 👋 Soy el asistente de <b>"+C.nombre+"</b>. Te puedo ayudar a sacar un turno, pasarte precios, horarios o la dirección. ¿Qué necesitás?");
+ return bot("Te leo 😊 pero no estoy seguro de haberte entendido. Puedo ayudarte a sacar un turno o contarte precios, horarios y dirección.")}
+async function flow(pre=""){const s=st.sl;st.booking=true;st.stage="";st.need="";
+ if(!s.sv)return ask(pre+"¡Dale! ¿Qué te querés hacer? Tenemos "+C.S.map(x=>x.n).join(", ").replace(/, ([^,]*)$/," y $1")+".","sv");
+ const list=openDays(s.sv.m,3).map(([x,i])=>dsay(x,i)).join(", ").replace(/, ([^,]*)$/," o $1");
+ if(!s.f)return ask(`${pre}Perfecto, ${s.sv.n} (${s.sv.m} min). ¿Para qué día? Tengo lugar ${list}.`,"f");
+ if(!C.dias.includes(new Date(s.f+"T00:00").getDay())){delete s.f;return ask(`Los domingos estamos cerrados 🙈. ¿Te sirve otro día? Tengo lugar ${list}.`,"f")}
+ const fr=free(s.f,s.sv.m);let note="";
+ if(!fr.length){delete s.f;return ask(`Ese día ya no tengo lugar 😕. Tengo ${list}. ¿Cuál preferís?`,"f")}
+ if(s.t!=null&&!fr.includes(s.t)){note=(s.t<C.ini*60||s.t+s.sv.m>C.fin*60)?`Atendemos de ${C.ini} a ${C.fin} h. `:`Las ${hm(s.t)} ya está ocupado 😕. `;delete s.t}
+ if(s.t==null){let pool=s.per=="m"?fr.filter(t=>t<13*60):s.per=="t"?fr.filter(t=>t>=13*60):fr;if(!pool.length)pool=fr;
+  const k=Math.ceil(pool.length/5),o=pool.filter((_,i)=>i%k==0).slice(0,5).map(t=>hm(t)+" h").join(", ").replace(/, ([^,]*)$/," y $1");
+  return ask(`${note||pre}Para ${dlong(s.f)} tengo libre ${o}. ¿Cuál te viene mejor?`,"t")}
+ if(!s.n)return ask("Genial 🙌 ¿A nombre de quién lo anoto?","n");
+ st.stage="confirm";st.need="";
+ return bot(`Te lo dejo así:<br>${s.sv.e} <b>${cap(s.sv.n)}</b><br>📅 ${dlong(s.f)}, ${hm(s.t)} h<br>👤 ${s.n} · 💲 ${money(s.sv.p)}<br><br>¿Lo confirmo?`)}
+async function book(){const s=st.sl;
+ if(!free(s.f,s.sv.m).includes(s.t)){delete s.t;st.stage="";return flow("Uy, ese horario recién se ocupó 😅. ")}
+ const a={id:++lastId,f:s.f,t:s.t,s:s.sv,n:s.n};A.push(a);newId=a.id;sel=a.f;
+ feed.unshift({h:clock(),x:`<b>Nuevo turno:</b> ${a.n} · ${a.s.n} · ${hm(a.t)} h`});
+ if(!$("#panel").classList.contains("on")&&innerWidth<900){badge++;$("#badge").style.display="inline";$("#badge").textContent=badge}
+ render();toast(a);needCenter=true;requestAnimationFrame(()=>requestAnimationFrame(centerNew));st.sl={};st.stage="";st.booking=false;st.need="";
+ await bot(`¡Listo, ${a.n}! ✅ Tu turno quedó agendado el <b>${dlong(a.f)} a las ${hm(a.t)} h</b>. Te aviso por acá antes de que llegue el día. ¡Te esperamos!`);
+ const g=gen;setTimeout(()=>{if(g==gen)msg(`⏰ <b>Recordatorio</b><br>Hola ${a.n}, mañana a las ${hm(a.t)} h tenés turno en ${C.nombre}. ¿Venís? Respondé SÍ o NO.`,"b")},6000)}
+
+/* ===== Panel del negocio ===== */
+function render(){
+ const t0=ymd(today()),wk=[...Array(7)].map((_,i)=>ymd(addD(today(),i))),wa=A.filter(a=>wk.includes(a.f));
+ $("#k1").textContent=A.filter(a=>a.f==t0).length;$("#k2").textContent=wa.length;$("#k3").textContent=money(wa.reduce((s,a)=>s+a.s.p,0));
+ $("#days").innerHTML=wk.map((f,i)=>{const d=addD(today(),i),n=A.filter(a=>a.f==f).length;
+  return `<button class="${f==sel?"on":""}" data-f="${f}">${dl(d,i).slice(0,3)}<b>${d.getDate()}</b><i>${"•".repeat(Math.min(n,3))}</i></button>`}).join("");
+ $$("#days button").forEach(b=>b.onclick=()=>{sel=b.dataset.f;render()});
+ const rows=(C.fin-C.ini)*2,day=A.filter(a=>a.f==sel).sort((x,y)=>x.t-y.t);
+ $("#dt").textContent=dlong(sel);$("#ds").textContent=day.length+(day.length==1?" turno":" turnos")+" · "+free(sel,30).length+" huecos libres";
+ let h="";for(let i=0;i<=C.fin-C.ini;i++)h+=`<span class="h" style="top:${i*80}px">${pad(C.ini+i)}:00</span>`;
+ day.forEach(a=>{h+=`<div class="ap${a.id==newId?" new":""}" style="top:${(a.t-C.ini*60)/30*40}px;height:${a.s.m/30*40-3}px;background:${a.s.c};color:${a.s.tx||"#fff"}"><b><span>${hm(a.t)}</span> · ${a.n}</b>${a.s.e} ${cap(a.s.n)} · ${money(a.s.p)}</div>`});
+ const nw=new Date(),nmn=nw.getHours()*60+nw.getMinutes();if(sel==ymd(nw)&&nmn>=C.ini*60&&nmn<=C.fin*60)h+=`<div class="now" style="top:${(nmn-C.ini*60)/30*40}px"><span>ahora</span></div>`;
+ const tl=$("#tl");tl.style.setProperty("--rows",rows);tl.innerHTML=h;
+ $("#feed").innerHTML=feed.length?feed.slice(0,5).map(f=>`<li><time>${f.h}</time><span>${f.x}</span></li>`).join(""):`<li class="empty">Cuando un cliente agende, lo vas a ver acá al instante.</li>`}
+
+let needCenter=false;
+function centerNew(){const e=document.querySelector(".ap.new"),p=$("#panel");if(!e||!p.offsetParent)return;
+ const tl=$("#tl").getBoundingClientRect(),pr=p.getBoundingClientRect();
+ const y=p.scrollTop+(tl.top-pr.top)+e.offsetTop+e.offsetHeight/2;
+ p.scrollTo({top:Math.max(0,y-p.clientHeight/2),behavior:matchMedia("(prefers-reduced-motion:reduce)").matches?"auto":"smooth"});needCenter=false}
+let tt;function toast(a){const e=$("#toast");e.innerHTML=`🔔 <b>Nuevo turno por WhatsApp</b><br>${a.n} · ${cap(a.s.n)} · ${dlong(a.f)}, ${hm(a.t)} h`;e.classList.remove("show");void e.offsetWidth;e.classList.add("show");clearTimeout(tt);tt=setTimeout(()=>e.classList.remove("show"),4500)}
+
+/* ===== Navegación, reinicio y demo automática ===== */
+function setTab(id){$$(".pane").forEach(p=>p.classList.toggle("on",p.id==id));$$("nav button").forEach(b=>b.classList.toggle("on",b.dataset.t==id));
+ if(id=="panel"){badge=0;$("#badge").style.display="none";if(needCenter)setTimeout(centerNew,200)}}
+$$("nav button").forEach(b=>b.onclick=()=>setTab(b.dataset.t));
+const upd=()=>{$("#send").innerHTML=$("#in").value.trim()?SEND:MIC};
+$("#in").oninput=upd;
+$("#f").onsubmit=e=>{e.preventDefault();const v=$("#in").value;$("#in").value="";upd();say(v)};
+function reset(){gen++;needCenter=false;busy=false;st={sl:{},stage:"",need:"",booking:false};feed=[];lastId=0;newId=0;seed();sel=ymd(odays(1)[0]);render();
+ $("#st").textContent="en línea";$("#chat").innerHTML='<div class="pill">HOY</div><div class="pill enc">🔒 Los mensajes y las llamadas están cifrados de extremo a extremo. Nadie fuera de este chat puede leerlos ni escucharlos.</div>';upd()}
+$("#reset").onclick=()=>{running=false;reset()};
+async function idle(){while(busy)await wait(100);await wait(500)}
+async function typeSend(t){await idle();const i=$("#in");for(const c of t){i.value+=c;upd();await wait(55)}await wait(300);i.value="";upd();await say(t)}
+$("#auto").onclick=async()=>{if(running)return;running=true;reset();setTab("phonePane");await wait(700);
+ const [d2,i2]=openDays(60,3)[1]||openDays(60,3)[0],wd=d2.toLocaleDateString("es-AR",{weekday:"long"});
+ await typeSend("Hola, buenas tardes");
+ await typeSend(`Quiero un corte con barba ${i2==1?"mañana":"el "+wd} a la tarde`);await idle();
+ const t=free(ymd(d2),60).find(x=>x>=14*60)||free(ymd(d2),60)[0];
+ await typeSend(`A las ${hm(t)} me viene bien`);
+ await typeSend("Soy Martín");await typeSend("Sí, confirmalo");
+ await idle();await wait(1200);setTab("panel");running=false};
+$("#leg").innerHTML=C.S.map(x=>`<span><i style="background:${x.c}"></i>${cap(x.n)}</span>`).join("");$("#bn").textContent=C.nombre;$("#av").textContent=C.icono;
+(async()=>{
+ const fonts=Promise.all([document.fonts.load('800 20px "Plus Jakarta Sans"'),document.fonts.load('400 15px "Plus Jakarta Sans"'),document.fonts.load('600 15px "Plus Jakarta Sans"'),document.fonts.load('500 12px "IBM Plex Mono"'),document.fonts.ready]).catch(()=>{});
+ const page=new Promise(r=>document.readyState=="complete"?r():addEventListener("load",r));
+ await Promise.race([Promise.all([fonts,page]),wait(5000)]);
+ reset();await wait(300);
+ $("#auto").disabled=$("#reset").disabled=false;
+ $("#boot").classList.add("off");setTimeout(()=>$("#boot").remove(),600)})();
+</script>
+</body>
+</html>
